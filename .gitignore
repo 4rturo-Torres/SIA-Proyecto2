@@ -1,0 +1,19 @@
+# Configuración de credenciales locales
+application-local.properties
+
+# Archivos compilados de Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Archivos de IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Archivos de sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos de entorno
+.env

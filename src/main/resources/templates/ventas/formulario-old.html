@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nueva Orden de Venta</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input { padding: 5px; width: 300px; }
+        button { padding: 8px 15px; background-color: #4CAF50; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+<nav>
+    <a th:href="@{/productos}">Productos</a> |
+    <a th:href="@{/ventas}">Detalles de Ventas</a> |
+    <a th:href="@{/ventas/ordenes}">Órdenes</a> |
+    <a th:href="@{/reportes}">Reportes</a>
+</nav>
+
+<h1>Crear Nueva Orden de Venta</h1>
+<form th:action="@{/ventas/guardar-orden}" th:object="${orden}" method="post">
+    <div class="form-group">
+        <label>ID del Cliente (CustomerID):</label>
+        <input type="number" th:field="*{customerId}" required />
+    </div>
+    <div class="form-group">
+        <label>ID del Empleado (SalesPersonID):</label>
+        <input type="number" th:field="*{salesPersonId}" />
+    </div>
+    <div class="form-group">
+        <label>ID del Transportista (ShipMethodID):</label>
+        <input type="number" th:field="*{shipMethodId}" required />
+    </div>
+    <button type="submit">Guardar Orden</button>
+</form>
+<br>
+<a th:href="@{/ventas}">Volver al listado</a>
+</body>
+</html>

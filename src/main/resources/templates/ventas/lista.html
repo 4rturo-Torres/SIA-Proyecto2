@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#1976d2">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js');
+            });
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Listado de Ventas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding-top: 76px;
+            background-color: #f4f6f9;
+        }
+        .navbar-custom {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom fixed-top shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-semibold" th:href="@{/productos}">
+            <i class="fa-solid fa-store me-2 text-info"></i>Sistema Comercial
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Mostrar menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto gap-lg-2">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/productos}">
+                        <i class="fa-solid fa-box me-1"></i> Productos
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active fw-medium" th:href="@{/ventas}">
+                        <i class="fa-solid fa-receipt me-1"></i> Detalles de Ventas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/ventas/ordenes}">
+                        <i class="fa-solid fa-cart-shopping me-1"></i> Órdenes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/reportes}">
+                        <i class="fa-solid fa-chart-line me-1"></i> Reportes
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+        <span th:text="${error}">Ocurrió un error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">
+                <i class="fa-solid fa-receipt text-primary me-2"></i>Listado de Ventas
+            </h1>
+            <p class="text-muted small mb-0">Detalle de líneas registradas por orden de venta</p>
+        </div>
+        <a th:href="@{/ventas/nueva-orden}" class="btn btn-primary shadow-sm">
+            <i class="fa-solid fa-plus me-1"></i> Crear Nueva Orden de Venta
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Orden ID</th>
+                    <th>Detalle ID</th>
+                    <th>Producto ID</th>
+                    <th>Cantidad</th>
+                    <th class="pe-3">Precio Unitario</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="venta : ${ventas}">
+                    <td class="ps-3 fw-semibold" th:text="${venta.salesOrderId}">1</td>
+                    <td class="text-muted" th:text="${venta.salesOrderDetailId}">1</td>
+                    <td th:text="${venta.productId}">1</td>
+                    <td>
+                        <span class="badge bg-info-subtle text-info-emphasis border" th:text="${venta.orderQty}">1</span>
+                    </td>
+                    <td class="pe-3 fw-medium" th:text="${venta.unitPrice}">0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer bg-white border-top py-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <!-- Botón Anterior -->
+                    <a th:if="${paginaActual > 0}"
+                       th:href="@{/ventas(page=${paginaActual - 1})}"
+                       class="btn btn-outline-primary btn-sm">
+                        <i class="fa-solid fa-chevron-left me-1"></i> Anterior
+                    </a>
+                    <!-- Botón Anterior deshabilitado (cuando estás en la primera página) -->
+                    <span th:if="${paginaActual == 0}"
+                          class="btn btn-outline-secondary btn-sm disabled"
+                          aria-disabled="true">
+                        <i class="fa-solid fa-chevron-left me-1"></i> Anterior
+                    </span>
+                </div>
+
+                <!-- Indicador de página -->
+                <span class="text-muted small">
+                    Página <strong class="text-dark" th:text="${paginaActual + 1}">1</strong> de <strong class="text-dark" th:text="${totalPaginas}">10</strong>
+                </span>
+
+                <div>
+                    <!-- Botón Siguiente -->
+                    <a th:if="${paginaActual < totalPaginas - 1}"
+                       th:href="@{/ventas(page=${paginaActual + 1})}"
+                       class="btn btn-outline-primary btn-sm">
+                        Siguiente <i class="fa-solid fa-chevron-right ms-1"></i>
+                    </a>
+                    <!-- Botón Siguiente deshabilitado (cuando estás en la última página) -->
+                    <span th:if="${paginaActual == totalPaginas - 1}"
+                          class="btn btn-outline-secondary btn-sm disabled"
+                          aria-disabled="true">
+                        Siguiente <i class="fa-solid fa-chevron-right ms-1"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
